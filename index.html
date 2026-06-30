@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How You're Scored — Performance Criteria</title>
+<style>
+
+  :root{
+    --bg:#ffffff;
+    --bg-dim:#f5f5f7;
+    --ink:#1d1d1f;
+    --ink-soft:#424245;
+    --grey:#86868b;
+    --line:#d2d2d7;
+    --blue:#0071e3;
+    --blue-dark:#0058b0;
+    --green:#1d8b3e;
+    --red:#d70015;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.011em;
+  }
+
+  [data-ru]{display:none;}
+  html[lang="ru"] [data-en]{display:none;}
+  html[lang="ru"] [data-ru]{display:inline;}
+
+  #gate{
+    position:fixed;inset:0;z-index:999;
+    background:rgba(255,255,255,0.7);
+    backdrop-filter:blur(30px) saturate(180%);
+    -webkit-backdrop-filter:blur(30px) saturate(180%);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .gate-card{
+    width:100%;max-width:380px;
+    background:#fff;
+    border-radius:20px;
+    padding:44px 36px 36px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.06);
+    text-align:center;
+  }
+  .gate-icon{
+    width:52px;height:52px;border-radius:50%;
+    background:linear-gradient(180deg,#f5f5f7,#e8e8ed);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 20px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,0.04);
+  }
+  .gate-icon svg{width:20px;height:20px;}
+  .gate-title{font-size:20px;font-weight:600;letter-spacing:-0.022em;margin-bottom:6px;}
+  .gate-sub{font-size:13px;color:var(--grey);margin-bottom:24px;}
+  #gate-input{
+    width:100%;padding:13px 16px;font-size:15px;
+    background:var(--bg-dim);border:1px solid transparent;color:var(--ink);
+    border-radius:12px;margin-bottom:12px;outline:none;
+    font-family:inherit;text-align:center;letter-spacing:0.04em;
+    transition:box-shadow .15s ease, border-color .15s ease;
+  }
+  #gate-input:focus{border-color:var(--blue); box-shadow:0 0 0 4px rgba(0,113,227,0.12);}
+  .gate-btn{
+    width:100%;padding:13px;font-size:15px;font-weight:600;
+    background:var(--blue);color:#fff;border:none;border-radius:12px;
+    cursor:pointer;font-family:inherit;letter-spacing:-0.01em;
+    transition:background .15s ease;
+  }
+  .gate-btn:hover{background:var(--blue-dark);}
+  #gate-error{display:none;color:var(--red);font-size:12.5px;margin-top:14px;}
+
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px;
+    height:52px;
+    background:rgba(255,255,255,0.8);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:0.5px solid var(--line);
+  }
+  .brand{
+    font-size:13px; font-weight:600; letter-spacing:0;
+    color:var(--ink);
+  }
+  .langtoggle{
+    display:flex; background:var(--bg-dim); border-radius:8px; padding:3px;
+    font-size:12.5px; font-weight:500;
+  }
+  .langtoggle button{
+    appearance:none; border:none; background:transparent; color:var(--ink-soft);
+    padding:5px 13px; cursor:pointer; font-family:inherit; font-size:inherit; font-weight:inherit;
+    border-radius:6px; transition:background .15s ease, color .15s ease;
+  }
+  .langtoggle button.active{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+
+  .hero{
+    padding:120px 22px 90px;
+    text-align:center;
+    background:linear-gradient(180deg,#fbfbfd 0%, #ffffff 100%);
+  }
+  .hero-eyebrow{
+    font-size:14px; font-weight:600; color:var(--blue); margin-bottom:14px;
+  }
+  .hero h1{
+    font-size:clamp(40px, 6vw, 64px);
+    font-weight:700;
+    line-height:1.05;
+    letter-spacing:-0.03em;
+    margin:0 0 20px;
+    color:var(--ink);
+  }
+  .hero p.lead{
+    font-size:19px; line-height:1.5; color:var(--ink-soft);
+    max-width:560px; margin:0 auto 48px; font-weight:400;
+  }
+  .hero-stats{
+    display:flex; justify-content:center; gap:0;
+    max-width:680px; margin:0 auto;
+  }
+  .stat{
+    flex:1; padding:0 18px;
+    border-left:0.5px solid var(--line);
+  }
+  .stat:first-child{border-left:none;}
+  .stat-num{
+    font-size:32px; font-weight:700; letter-spacing:-0.02em; color:var(--ink);
+  }
+  .stat-label{
+    font-size:12.5px; color:var(--grey); margin-top:4px; font-weight:500;
+  }
+
+  .note{max-width:780px; margin:0 auto; padding:0 22px;}
+  .note-box{
+    background:var(--bg-dim);
+    border-radius:18px;
+    padding:24px 28px;
+    font-size:14.5px; line-height:1.6; color:var(--ink-soft);
+    text-align:center;
+  }
+  .note-box b{color:var(--ink); font-weight:600;}
+
+  .section{max-width:980px; margin:0 auto; padding:96px 22px 0;}
+  .section:last-of-type{padding-bottom:120px;}
+  .section-head{
+    text-align:center;
+    margin-bottom:48px;
+  }
+  .section-tag{
+    font-size:13px; font-weight:600; color:var(--blue); margin-bottom:8px; display:block;
+  }
+  .section-head h2{
+    font-size:clamp(28px,3.2vw,38px); font-weight:700; margin:0 0 10px;
+    letter-spacing:-0.025em; color:var(--ink);
+  }
+  .section-count{font-size:14px; color:var(--grey);}
+
+  .scored-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:720px){.scored-grid{grid-template-columns:1fr;}}
+
+  .scored-card{
+    border-radius:20px; background:var(--bg-dim); padding:32px 30px;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .scored-card:hover{transform:translateY(-2px); box-shadow:0 12px 30px rgba(0,0,0,0.08);}
+  .scored-card .idx{
+    font-size:13px; font-weight:600; color:var(--blue); margin-bottom:14px;
+  }
+  .scored-card h3{
+    font-size:22px; font-weight:700; margin:0 0 12px; letter-spacing:-0.02em; color:var(--ink);
+  }
+  .scored-card p{font-size:14.5px; line-height:1.6; color:var(--ink-soft); margin:0 0 26px;}
+  .scale{display:flex; align-items:center; gap:10px;}
+  .scale-dots{display:flex; gap:8px;}
+  .scale-dot{
+    width:36px;height:36px; background:#fff; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:600; color:var(--ink-soft);
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+  .scale-dot.mid{background:var(--blue); color:#fff;}
+  .scale-note{font-size:12px; color:var(--grey); margin-left:4px;}
+
+  .req-list{display:flex; flex-direction:column; gap:1px; background:var(--line); border-radius:18px; overflow:hidden;}
+  .req-row{
+    display:grid; grid-template-columns:40px 1fr 140px; gap:20px; align-items:center;
+    padding:22px 26px; background:#fff;
+  }
+  .req-num{font-size:13px; font-weight:600; color:var(--grey);}
+  .req-body h4{
+    font-size:16px; font-weight:600; margin:0 0 6px; color:var(--ink); letter-spacing:-0.012em;
+  }
+  .req-body p{font-size:13.5px; line-height:1.55; color:var(--ink-soft); margin:0;}
+  .req-yn{display:flex; gap:6px; justify-content:flex-end;}
+  .pill{
+    font-size:12px; font-weight:600;
+    border-radius:7px;
+    padding:6px 12px; color:var(--grey); background:var(--bg-dim);
+  }
+  .pill.yes{color:#fff; background:var(--green);}
+
+  @media (max-width:640px){
+    .req-row{grid-template-columns:1fr; padding:20px;}
+    .req-num{display:none;}
+    .req-yn{justify-content:flex-start; margin-top:10px;}
+  }
+
+  footer{
+    background:var(--bg-dim); color:var(--grey);
+    padding:36px 22px; text-align:center;
+    font-size:12.5px;
+  }
+  footer b{color:var(--ink-soft); font-weight:600;}
+
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="11" width="14" height="9" rx="2" stroke="#1d1d1f" stroke-width="1.6"/>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#1d1d1f" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="gate-title"><span data-en>Enter Password</span><span data-ru>Введите пароль</span></div>
+    <div class="gate-sub"><span data-en>This page is restricted.</span><span data-ru>Доступ к странице ограничен.</span></div>
+    <input id="gate-input" type="password" autocomplete="off" placeholder="••••••••">
+    <button class="gate-btn" onclick="checkGate()"><span data-en>Continue</span><span data-ru>Продолжить</span></button>
+    <div id="gate-error"><span data-en>Incorrect password.</span><span data-ru>Неверный пароль.</span></div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="brand">
+    <span data-en>Performance Review</span>
+    <span data-ru>Оценка эффективности</span>
+  </div>
+  <div class="langtoggle">
+    <button id="btn-en" onclick="setLang('en')">EN</button>
+    <button id="btn-ru" class="active" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span data-en>What your manager actually scores</span>
+    <span data-ru>Что именно оценивает ваш руководитель</span>
+  </div>
+  <h1>
+    <span data-en>How you<br>get scored.</span>
+    <span data-ru>Как вас<br>оценивают.</span>
+  </h1>
+  <p class="lead">
+    <span data-en>This page lists, word for word, the exact questions your manager answers about you. Two are scored 0–2. Twenty-four are answered Yes or No. Nothing is paraphrased — this is the real evaluation form.</span>
+    <span data-ru>На этой странице — дословно — приведены вопросы, на которые отвечает о вас руководитель. Два критерия оцениваются по шкале 0–2. Двадцать четыре — ответом «Да» или «Нет». Текст приведён без пересказа — это реальная форма оценки.</span>
+  </p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">02</div>
+      <div class="stat-label"><span data-en>Scored 0–2</span><span data-ru>Шкала 0–2</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24</div>
+      <div class="stat-label"><span data-en>Yes / No</span><span data-ru>Да / Нет</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">26</div>
+      <div class="stat-label"><span data-en>Total criteria</span><span data-ru>Всего критериев</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="note">
+  <div class="note-box">
+    <span data-en><b>Why this exists:</b> you should know, in advance, exactly what's being assessed — not a summary of it. Every line below is copied from the review form as-is, translated literally rather than reworded, so the English and Russian versions say exactly the same thing.</span>
+    <span data-ru><b>Зачем эта страница:</b> вы заранее должны точно знать, что именно оценивается — без пересказа. Каждая строка ниже скопирована из формы оценки без изменений и переведена дословно, поэтому английская и русская версии говорят одно и то же.</span>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <span class="section-tag"><span data-en>Section 01</span><span data-ru>Раздел 01</span></span>
+    <h2><span data-en>Scored on a 0–2 scale</span><span data-ru>Оценка по шкале 0–2</span></h2>
+    <div class="section-count"><span data-en>2 criteria · comment optional</span><span data-ru>2 критерия · комментарий не обязателен</span></div>
+  </div>
+
+  <div class="scored-grid">
+
+    <div class="scored-card">
+      <div class="idx">01</div>
+      <h3><span data-en>Problem Identification</span><span data-ru>Выявление проблем</span></h3>
+      <p>
+        <span data-en>Reflects the employee's ability to identify and highlight systemic limitations and/or risks that have a significant business impact, ability to be proactive.</span>
+        <span data-ru>Отражает способность сотрудника выявлять и подсвечивать системные ограничения и/или риски, оказывающие значительное влияние на бизнес, а также способность действовать проактивно.</span>
+      </p>
+      <div class="scale">
+        <div class="scale-dots">
+          <div class="scale-dot">0</div>
+          <div class="scale-dot mid">1</div>
+          <div class="scale-dot">2</div>
+        </div>
+        <span class="scale-note"><span data-en>+ comment</span><span data-ru>+ комментарий</span></span>
+      </div>
+    </div>
+
+    <div class="scored-card">
+      <div class="idx">02</div>
+      <h3><span data-en>Problem Solving</span><span data-ru>Решение проблем</span></h3>
+      <p>
+        <span data-en>Reflects the employee's ability to bring identified problems to resolution and/or perform assigned tasks effectively and on time.</span>
+        <span data-ru>Отражает способность сотрудника доводить выявленные проблемы до решения и/или эффективно и в срок выполнять поставленные задачи.</span>
+      </p>
+      <div class="scale">
+        <div class="scale-dots">
+          <div class="scale-dot">0</div>
+          <div class="scale-dot mid">1</div>
+          <div class="scale-dot">2</div>
+        </div>
+        <span class="scale-note"><span data-en>+ comment</span><span data-ru>+ комментарий</span></span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="section-tag"><span data-en>Section 02</span><span data-ru>Раздел 02</span></span>
+    <h2><span data-en>Required — Yes or No</span><span data-ru>Обязательные — Да или Нет</span></h2>
+    <div class="section-count"><span data-en>24 criteria</span><span data-ru>24 критерия</span></div>
+  </div>
+
+  <div class="req-list" id="req-list"></div>
+</section>
+
+<footer>
+  <span data-en><b>Source data</b> copied as-is from the internal evaluation form. No interpretation applied.</span>
+  <span data-ru><b>Исходные данные</b> скопированы без изменений из внутренней формы оценки. Без интерпретации.</span>
+</footer>
+
+<script>
+const items = [
+  {
+    en_t:"Brings in ex-colleagues.",
+    ru_t:"Приводит бывших коллег.",
+    en_d:"Recommends and attracts strong former colleagues to the company - people they have successfully worked with before. Shares the list of recommendations with HR.",
+    ru_d:"Рекомендует и привлекает в компанию сильных бывших коллег — людей, с которыми успешно работал ранее. Делится списком рекомендаций с HR."
+  },
+  {
+    en_t:"Creates growth plans for 3-star team members to help them stay on the team.",
+    ru_t:"Создаёт планы роста для «трёхзвёздочных» членов команды, чтобы помочь им остаться в команде.",
+    en_d:"If the person has direct reports: creates a clear development plan for an employee with average or weak performance (what needs to be improved, within what timeframe, and by what indicators progress will be assessed). If the person has no direct reports: helps less strong colleagues by giving specific feedback, mentoring them, helping remove bottlenecks, and supporting them in reaching the required level.",
+    ru_d:"Если у сотрудника есть подчинённые: составляет чёткий план развития для сотрудника со средней или слабой результативностью (что нужно улучшить, в какие сроки и по каким показателям будет оцениваться прогресс). Если подчинённых нет: помогает менее сильным коллегам, давая конкретную обратную связь, наставляя их, помогая устранять узкие места и поддерживая их в достижении требуемого уровня."
+  },
+  {
+    en_t:"Removes dependencies directly — bypasses managers when needed.",
+    ru_t:"Устраняет зависимости напрямую — при необходимости минует руководителей.",
+    en_d:"Removes blockers independently and contacts the necessary people directly, without constantly waiting for managers' help.",
+    ru_d:"Самостоятельно устраняет блокеры и напрямую обращается к нужным людям, не дожидаясь постоянно помощи руководителей."
+  },
+  {
+    en_t:"Assists others with grace, and gives gratitude when assisted.",
+    ru_t:"Помогает другим с тактом и благодарит, когда помогают ему.",
+    en_d:"Helps others calmly and respectfully, and expresses gratitude when receives help.",
+    ru_d:"Спокойно и уважительно помогает другим и выражает благодарность, когда получает помощь."
+  },
+  {
+    en_t:"Gives only actionable feedback — and plenty of it.",
+    ru_t:"Даёт только применимую на практике обратную связь — и в большом количестве.",
+    en_d:"Gives direct and constructive feedback on processes or communication, making it clear what exactly needs to be changed or improved and why. Doing it in a polite manner.",
+    ru_d:"Даёт прямую и конструктивную обратную связь по процессам или коммуникации, чётко указывая, что именно нужно изменить или улучшить и почему. Делает это вежливо."
+  },
+  {
+    en_t:"Actively seeks feedback from others.",
+    ru_t:"Активно запрашивает обратную связь от других.",
+    en_d:"Regularly asks colleagues, managers, and the team for constructive feedback and uses it to improve.",
+    ru_d:"Регулярно просит коллег, руководителей и команду дать конструктивную обратную связь и использует её для улучшения."
+  },
+  {
+    en_t:"Communicates clearly and fast.",
+    ru_t:"Общается ясно и быстро.",
+    en_d:"Communicates thoughts, decisions, statuses, and problems quickly and clearly, without unnecessary complexity.",
+    ru_d:"Быстро и ясно сообщает свои мысли, решения, статусы и проблемы, без лишней сложности."
+  },
+  {
+    en_t:"Effective people manager.",
+    ru_t:"Эффективный руководитель людей.",
+    en_d:"If the person has direct reports: this criterion evaluates how they manage people (set goals, develop employees, give feedback, and help the team achieve results). If the person has no direct reports: this criterion can be evaluated through informal leadership (whether they can coordinate people, influence without formal authority, help colleagues grow, create clarity, and move the team toward the result).",
+    ru_d:"Если у сотрудника есть подчинённые: критерий оценивает то, как он управляет людьми (ставит цели, развивает сотрудников, даёт обратную связь и помогает команде достигать результата). Если подчинённых нет: критерий может оцениваться через неформальное лидерство (умеет ли он координировать людей, влиять без формальных полномочий, помогать коллегам расти, вносить ясность и вести команду к результату)."
+  },
+  {
+    en_t:"Experiments a lot.",
+    ru_t:"Много экспериментирует.",
+    en_d:"Frequently tries new approaches, tests hypotheses, and learns from the results.",
+    ru_d:"Часто пробует новые подходы, проверяет гипотезы и делает выводы из результатов."
+  },
+  {
+    en_t:"Is endlessly curious.",
+    ru_t:"Бесконечно любопытен.",
+    en_d:"Asks questions and seeks new knowledge related to the industry and their work.",
+    ru_d:"Задаёт вопросы и ищет новые знания, связанные с отраслью и своей работой."
+  },
+  {
+    en_t:"Delivers.",
+    ru_t:"Доводит дело до результата.",
+    en_d:"Brings tasks to completion instead of merely participating in the process.",
+    ru_d:"Доводит задачи до завершения, а не просто участвует в процессе."
+  },
+  {
+    en_t:"Delivers top quality where it matters, and quick solutions where it doesn't.",
+    ru_t:"Даёт максимальное качество там, где это важно, и быстрые решения там, где нет.",
+    en_d:"Understands where perfect quality is required and where a fast, working solution is sufficient.",
+    ru_d:"Понимает, где требуется идеальное качество, а где достаточно быстрого рабочего решения."
+  },
+  {
+    en_t:"Breaks down problems to their core instead of fixing symptoms.",
+    ru_t:"Разбирает проблемы до сути, а не устраняет симптомы.",
+    en_d:"Looks for and solves the root cause of a problem instead of limiting themselves to temporary or superficial fixes.",
+    ru_d:"Ищет и устраняет первопричину проблемы, а не ограничивается временными или поверхностными исправлениями."
+  },
+  {
+    en_t:"Radiates positive energy and brings out the best in colleagues.",
+    ru_t:"Излучает позитивную энергию и раскрывает лучшее в коллегах.",
+    en_d:"Can create a positive atmosphere around them and help colleagues perform better.",
+    ru_d:"Способен создавать вокруг себя позитивную атмосферу и помогать коллегам работать лучше."
+  },
+  {
+    en_t:"Obsessed with details, goes deep, avoids generic talk.",
+    ru_t:"Одержим деталями, копает глубоко, избегает общих фраз.",
+    en_d:"Deeply understands the topic, notices details, and avoids vague statements without specifics.",
+    ru_d:"Глубоко понимает тему, замечает детали и избегает расплывчатых утверждений без конкретики."
+  },
+  {
+    en_t:"Takes absolute responsibility for his work and more.",
+    ru_t:"Несёт полную ответственность за свою работу и не только.",
+    en_d:"Takes full responsibility for their work and sometimes takes responsibility beyond their formal area.",
+    ru_d:"Несёт полную ответственность за свою работу, а иногда берёт на себя ответственность за пределами своей формальной зоны."
+  },
+  {
+    en_t:"Uses AI to be better and faster than all others.",
+    ru_t:"Использует ИИ, чтобы быть лучше и быстрее всех остальных.",
+    en_d:"Actively uses AI to work more effectively.",
+    ru_d:"Активно использует ИИ для более эффективной работы."
+  },
+  {
+    en_t:"Learns 10x faster than average.",
+    ru_t:"Учится в 10 раз быстрее среднего.",
+    en_d:"Quickly masters new things, understands from the first explanation or with minimal clarification, and does not require the same thing to be repeated several times. Actively learns not only from their own experience but also from colleagues' experience: adopts best practices, draws conclusions from others' mistakes, and quickly applies this in work.",
+    ru_d:"Быстро осваивает новое, понимает с первого объяснения или с минимальными уточнениями и не требует многократного повторения одного и того же. Активно учится не только на своём опыте, но и на опыте коллег: перенимает лучшие практики, делает выводы из чужих ошибок и быстро применяет это в работе."
+  },
+  {
+    en_t:"Grinds like there's no tomorrow.",
+    ru_t:"Работает на пределе, будто завтра не наступит.",
+    en_d:"Works very intensely and persistently when achieving the result is critical.",
+    ru_d:"Работает очень интенсивно и настойчиво, когда достижение результата критически важно."
+  },
+  {
+    en_t:"Prioritizes like a God.",
+    ru_t:"Расставляет приоритеты как бог.",
+    en_d:"Clearly understands what needs to be done first and why.",
+    ru_d:"Чётко понимает, что нужно сделать в первую очередь и почему."
+  },
+  {
+    en_t:"Ultra-focused.",
+    ru_t:"Предельно сфокусирован.",
+    en_d:"Can concentrate on what matters most and does not get distracted by secondary tasks.",
+    ru_d:"Умеет концентрироваться на самом важном и не отвлекается на второстепенные задачи."
+  },
+  {
+    en_t:"Acts immediately.",
+    ru_t:"Действует немедленно.",
+    en_d:"Does not postpone action without reason and quickly moves from discussion to execution.",
+    ru_d:"Не откладывает действия без причины и быстро переходит от обсуждения к исполнению."
+  },
+  {
+    en_t:"Is reliable.",
+    ru_t:"Надёжен.",
+    en_d:"The person can be relied on: they deliver what they promised, with quality and on time.",
+    ru_d:"На этого человека можно положиться: он выполняет то, что обещал, качественно и в срок."
+  },
+  {
+    en_t:"Understands that we're a sports team that will win the Olympics.",
+    ru_t:"Понимает, что мы — спортивная команда, которая победит на Олимпиаде.",
+    en_d:"Understands the team's high performance bar and embraces a culture of top results.",
+    ru_d:"Понимает высокую планку результативности команды и разделяет культуру стремления к лучшим результатам."
+  }
+];
+
+const list = document.getElementById('req-list');
+items.forEach((it, i) => {
+  const row = document.createElement('div');
+  row.className = 'req-row';
+  row.innerHTML = `
+    <div class="req-num">${String(i+3).padStart(2,'0')}</div>
+    <div class="req-body">
+      <h4><span data-en>${it.en_t}</span><span data-ru>${it.ru_t}</span></h4>
+      <p><span data-en>${it.en_d}</span><span data-ru>${it.ru_d}</span></p>
+    </div>
+    <div class="req-yn">
+      <span class="pill">No</span><span class="pill yes">Yes</span>
+    </div>
+  `;
+  list.appendChild(row);
+});
+
+function setLang(lang){
+  document.documentElement.lang = lang;
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-ru').classList.toggle('active', lang==='ru');
+}
+
+const GATE_PASSWORD = "spotware_2026";
+function checkGate(){
+  const val = document.getElementById('gate-input').value;
+  if(val === GATE_PASSWORD){
+    document.getElementById('gate').style.display = 'none';
+    sessionStorage.setItem('gate_ok','1');
+  } else {
+    document.getElementById('gate-error').style.display = 'block';
+  }
+}
+document.getElementById('gate-input').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') checkGate();
+});
+if(sessionStorage.getItem('gate_ok') === '1'){
+  document.getElementById('gate').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
